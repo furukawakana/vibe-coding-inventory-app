@@ -3,7 +3,13 @@ class ProductsController < ApplicationController
 
   # GET /products or /products.json
   def index
+    @query = params[:q]
+    @selected_category = params[:category]
+    @categories = Product.distinct.pluck(:category).compact.sort
+
     @products = Product.all
+    @products = @products.where("name ILIKE ?", "%#{@query}%") if @query.present?
+    @products = @products.where(category: @selected_category) if @selected_category.present?
   end
 
   # GET /products/1 or /products/1.json
